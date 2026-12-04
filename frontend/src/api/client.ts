@@ -1,4 +1,5 @@
 import { ApiError, type ApiErrorPayload } from './errors';
+import { getAccessToken } from '../lib/supabaseClient';
 import {
   createLocalProject,
   deleteLocalProject,
@@ -49,19 +50,44 @@ import type {
   InfluencerAiFindResponse,
 } from './types';
 
+export interface UserProfile {
+  id: string;
+  email: string | null;
+  fullName?: string | null;
+  full_name?: string | null;
+  role: 'user' | 'admin' | string;
+  createdAt?: string;
+  created_at?: string;
+}
+
+export interface AdminUserStats {
+  total_users: number;
+  new_today: number;
+  new_last_7_days: number;
+  signed_in_today: number;
+}
+
 const RAW_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 // Strip trailing slash if present
 export const API_BASE_URL = RAW_BASE.replace(/\/+$/, '');
 
-// Base root (for /health)
+// Base root (for /health and /api)
 export const ROOT_BASE_URL = API_BASE_URL.replace(/\/api\/v1\/?$/, '') || '';
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   // Strip redundant /api/v1 prefix if provided in path
   const cleanPath = path.startsWith('/api/v1') ? path.replace(/^\/api\/v1/, '') : path;
-  const url = cleanPath.startsWith('http') || cleanPath === '/health'
-    ? (cleanPath === '/health' ? `${ROOT_BASE_URL}/health` : cleanPath)
-    : `${API_BASE_URL}${cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`}`;
+  
+  let url: string;
+  if (cleanPath.startsWith('http')) {
+    url = cleanPath;
+  } else if (cleanPath === '/health') {
+    url = `${ROOT_BASE_URL}/health`;
+  } else if (cleanPath.startsWith('/api/')) {
+    url = `${ROOT_BASE_URL}${cleanPath}`;
+  } else {
+    url = `${API_BASE_URL}${cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`}`;
+  }
 
   const headers = new Headers(options.headers);
   if (!headers.has('Accept')) {
@@ -69,6 +95,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
   if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
+  }
+
+  // Inject Supabase access token as Bearer token if not already explicitly provided
+  if (!headers.has('Authorization')) {
+    const token = await getAccessToken();
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
   }
 
   let response: Response;
@@ -393,5 +427,11 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(data),
       }),
+  },
+
+  // Auth & Admin User Stats
+  auth: {
+    getMe: () => request<UserProfile>('/api/me'),
+    getAdminStats: () => request<AdminUserStats>('/api/admin/stats/users'),
   },
 };

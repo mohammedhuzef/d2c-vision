@@ -1,18 +1,25 @@
 import os
 import sys
+from pathlib import Path
 
 # Ensure Cython C-extensions in SQLAlchemy don't crash on Windows AppLocker environments
 os.environ["DISABLE_SQLALCHEMY_CEXT"] = "1"
 
-from pathlib import Path
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "backend"))
+
+TEST_DB_FILE = REPO_ROOT / "test_suite.db"
+
+# CRITICAL: Isolate test suite completely from Supabase / production DATABASE_URL.
+# Tests MUST exclusively use TEST_DATABASE_URL (e.g. local Docker DB) or isolated SQLite.
+_TEST_URL = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{TEST_DB_FILE}"
+os.environ["DATABASE_URL"] = _TEST_URL
+
 import pytest
 from starlette.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(REPO_ROOT))
-sys.path.insert(0, str(REPO_ROOT / "backend"))
 
 from alembic.config import Config
 from alembic import command
@@ -20,7 +27,7 @@ from backend.app.core.config import settings
 import backend.app.core.database as db_module
 from backend.app.main import app
 
-TEST_DB_FILE = REPO_ROOT / "test_suite.db"
+settings.DATABASE_URL = _TEST_URL
 
 
 @pytest.fixture(scope="session")

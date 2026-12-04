@@ -123,6 +123,36 @@ To configure the API target for the frontend, set `VITE_API_BASE_URL` in `fronte
 VITE_API_BASE_URL=http://localhost:8000/api/v1
 ```
 
+### 4. Supabase PostgreSQL Setup
+
+To connect LaunchTwin to Supabase PostgreSQL:
+
+#### 1. Set `DATABASE_URL` in `backend/.env`
+Get your connection string from **Supabase Dashboard -> Project Settings -> Database -> Connection string (URI)** (use the **Session Pooler** string on port `5432`). Prefix it with `postgresql+psycopg://` to match the installed `psycopg` v3 driver:
+```bash
+DATABASE_URL=postgresql+psycopg://postgres:[YOUR-PASSWORD]@aws-0-ap-south-1.pooler.supabase.com:5432/postgres
+TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/launchtwin_test
+```
+*(Note: Never commit `.env` or expose your password. Tests exclusively use `TEST_DATABASE_URL` or an isolated SQLite test database to ensure your Supabase database is never touched during test runs).*
+
+#### 2. Run Migrations
+Apply all database tables and Row Level Security (RLS) policies:
+```powershell
+alembic upgrade head
+```
+
+#### 3. Seed Database
+Seed canonical demo products and creator profiles into Supabase:
+```powershell
+python scripts/seed.py --allow-prod-like
+```
+
+#### 4. Verify Database
+Test connectivity and inspect migrated tables:
+```powershell
+python backend/scripts/check_db.py
+```
+
 ---
 
 ## ⚙️ Environment Variables

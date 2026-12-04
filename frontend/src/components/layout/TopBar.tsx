@@ -14,7 +14,10 @@ import {
   FolderKanban,
   Calculator,
   Users,
+  LogOut,
+  ShieldCheck,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export interface TopBarProps {
   onToggleMobileNav?: () => void;
@@ -28,6 +31,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { profile, user, signOut } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -185,7 +189,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
-        {/* User Profile Avatar */}
+        {/* User Profile Avatar & Logout Dropdown */}
         <div className="relative" ref={profileRef}>
           <button
             type="button"
@@ -193,18 +197,25 @@ export const TopBar: React.FC<TopBarProps> = ({
             className="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer"
           >
             <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-[10px] font-bold text-white shadow-2xs">
-              AR
+              {(profile?.fullName || profile?.full_name || user?.email || 'U').slice(0, 2).toUpperCase()}
             </div>
-            <span className="hidden sm:inline text-xs font-semibold text-slate-700">
-              Adarsh
+            <span className="hidden sm:inline text-xs font-semibold text-slate-700 max-w-[120px] truncate">
+              {profile?.fullName || profile?.full_name || user?.email?.split('@')[0] || 'User'}
             </span>
           </button>
 
           {isProfileOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-slate-200 shadow-xl p-2.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl p-2.5 z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
               <div className="p-2 border-b border-slate-100 mb-1">
-                <span className="font-bold text-slate-900 block">Adarsh Reddy</span>
-                <span className="text-[10.5px] text-emerald-700 font-medium">Founder Workspace • Full Access</span>
+                <span className="font-bold text-slate-900 block truncate">
+                  {profile?.fullName || profile?.full_name || user?.email?.split('@')[0] || 'User'}
+                </span>
+                <span className="text-[10.5px] text-slate-500 block truncate">
+                  {user?.email || 'Authenticated User'}
+                </span>
+                <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/60 uppercase">
+                  {profile?.role === 'admin' ? 'Admin Access' : 'Founder Plan'}
+                </span>
               </div>
               <div className="space-y-0.5">
                 <button
@@ -240,6 +251,21 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <Users className="w-3.5 h-3.5 text-slate-400" />
                   <span>Influencer Finder</span>
                 </button>
+
+                <div className="pt-1 mt-1 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setIsProfileOpen(false);
+                      await signOut();
+                      navigate('/login');
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors font-medium flex items-center gap-2 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5 text-rose-500" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}

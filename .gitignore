@@ -1,4 +1,9 @@
 .env
+.env.*
+*.env
+backend/.env
+!.env.example
+!backend/.env.example
 .venv/
 __pycache__/
 model_cache/

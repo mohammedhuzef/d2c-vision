@@ -109,7 +109,7 @@ export const HeroAIAssistant: React.FC = () => {
   };
 
   return (
-    <div className="rounded-2xl p-4 sm:p-5 bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between h-full relative overflow-hidden transition-all">
+    <div className="rounded-2xl p-4 sm:p-5 bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between flex-1 min-h-0 relative overflow-hidden transition-all">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-100 relative z-10">
         <div className="flex items-center gap-2.5">

@@ -11,7 +11,7 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "backend"))
 
 from backend.app.core.config import settings
-from backend.app.core.database import Base, db_url
+from backend.app.core.database import Base
 # Import all models so metadata is populated
 import backend.app.models
 
@@ -25,12 +25,9 @@ target_metadata = Base.metadata
 
 def get_url() -> str:
     url = config.get_main_option("sqlalchemy.url")
-    if url:
-        return url
-    try:
-        return db_url
-    except Exception:
-        return settings.DATABASE_URL
+    if url and url.strip():
+        return url.strip()
+    return settings.DATABASE_URL
 
 
 def run_migrations_offline() -> None:

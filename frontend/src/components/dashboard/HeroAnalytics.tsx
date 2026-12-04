@@ -12,7 +12,7 @@ export const HeroAnalytics: React.FC = () => {
   };
 
   return (
-    <div className="rounded-2xl p-4 sm:p-5 bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between relative overflow-hidden transition-all">
+    <div className="rounded-2xl p-4 sm:p-5 bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between relative shrink-0 transition-all">
       {/* Header: Title and Period Selector */}
       <div className="flex items-center justify-between gap-2 mb-3.5 relative z-10 pb-2.5 border-b border-slate-100">
         <div className="flex items-center gap-2">

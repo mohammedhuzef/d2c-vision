@@ -8,6 +8,7 @@ import { DemandTrendCard } from '../components/dashboard/DemandTrendCard';
 import { TopOpportunitiesCard } from '../components/dashboard/TopOpportunitiesCard';
 import { ProfitCalculatorCard } from '../components/dashboard/ProfitCalculatorCard';
 import { MyProjectsCard } from '../components/dashboard/MyProjectsCard';
+import { AdminUsersCard } from '../components/dashboard/AdminUsersCard';
 import {
   Sparkles,
   FolderKanban,
@@ -36,6 +37,9 @@ export const DashboardPage: React.FC = () => {
         onOpenValidate={() => navigate('/validation')}
         onSelectCategory={(catId) => setSelectedCategory(catId)}
       />
+
+      {/* Admin-Only Users Overview (Hidden for regular users) */}
+      <AdminUsersCard />
 
       {/* ==================================================
           2. PRODUCT CATEGORY CAROUSEL (10 CATEGORIES)

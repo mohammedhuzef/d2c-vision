@@ -42,7 +42,7 @@ class Influencer(Base, TimestampedUUIDMixin):
 
     follower_count: Mapped[int] = mapped_column(Integer, nullable=False, default=10000)
     follower_tier: Mapped[str] = mapped_column(String(50), default="micro", nullable=False)
-    engagement_rate: Mapped[float] = mapped_column(Float, default=3.5, nullable=False)
+    engagement_rate: Mapped[Decimal] = mapped_column(Numeric(6, 2), default=Decimal("3.50"), nullable=False)
     avg_views: Mapped[int] = mapped_column(Integer, default=15000, nullable=False)
     avg_likes: Mapped[int] = mapped_column(Integer, default=1200, nullable=False)
 

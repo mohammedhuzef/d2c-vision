@@ -1,13 +1,21 @@
 from decimal import Decimal
+from pathlib import Path
 from typing import Any, List, Literal, Optional, Union
 import json
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
+_BACKEND_ENV = _BACKEND_DIR / ".env"
+_ROOT_ENV = _BACKEND_DIR.parent / ".env"
+
+# Prioritize backend/.env over root .env so backend-specific config takes precedence
+_ENV_FILES = tuple(p for p in [_ROOT_ENV, _BACKEND_ENV] if p.exists()) or (".env",)
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=_ENV_FILES,
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -17,8 +25,15 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.0"
     API_V1_PREFIX: str = "/api/v1"
 
-    # Database Configuration
-    DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/launchtwin"
+    # Database Configuration (loaded from backend/.env, no hardcoded database URL)
+    DATABASE_URL: str = Field(
+        default="",
+        description="Database connection string loaded from environment or backend/.env",
+    )
+    SUPABASE_URL: str = Field(
+        default="",
+        description="Supabase project URL for Auth and JWKS token verification",
+    )
 
     # Runtime & Security Environments
     ENVIRONMENT: str = "development"

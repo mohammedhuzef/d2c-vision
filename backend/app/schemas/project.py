@@ -1,8 +1,9 @@
 """Pydantic schemas for Project CRUD operations and responses."""
 
 from datetime import datetime
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from decimal import Decimal
+from typing import Any, Dict, List, Optional, Union
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class ProjectBase(BaseModel):
@@ -19,7 +20,7 @@ class ProjectBase(BaseModel):
     target_audience: Optional[str] = None
     image: str = Field(default="/images/cat-beverages.jpg")
     status: str = Field(default="In Progress")
-    viability_score: int = Field(default=50, ge=0, le=100)
+    viability_score: Union[int, float] = Field(default=50, ge=0, le=100)
     viability_grade: Optional[str] = None
     report: Optional[Dict[str, Any]] = None
     user_id: Optional[str] = "default_user"
@@ -76,7 +77,7 @@ class ProjectUpdate(BaseModel):
     target_audience: Optional[str] = Field(default=None, alias="targetAudience")
     image: Optional[str] = None
     status: Optional[str] = None
-    viability_score: Optional[int] = Field(default=None, alias="viabilityScore")
+    viability_score: Optional[Union[int, float]] = Field(default=None, alias="viabilityScore")
     viability_grade: Optional[str] = Field(default=None, alias="viabilityGrade")
     report: Optional[Dict[str, Any]] = None
 
@@ -101,12 +102,29 @@ class ProjectResponse(BaseModel):
     target_audience: Optional[str] = Field(default=None, serialization_alias="targetAudience")
     image: str = "/images/cat-beverages.jpg"
     status: str = "In Progress"
-    viability_score: int = Field(default=50, serialization_alias="viabilityScore")
+    viability_score: Union[int, float] = Field(default=50, serialization_alias="viabilityScore")
     viability_grade: Optional[str] = Field(default=None, serialization_alias="viabilityGrade")
     report: Optional[Dict[str, Any]] = None
     user_id: Optional[str] = Field(default="default_user", serialization_alias="userId")
     created_at: str = Field(..., serialization_alias="createdAt")
     updated_at: str = Field(..., serialization_alias="updatedAt")
+
+    @field_validator("viability_score", mode="before")
+    @classmethod
+    def _validate_viability_score(cls, v: Any) -> Any:
+        if isinstance(v, Decimal):
+            f = float(v)
+            return int(f) if f.is_integer() else f
+        if isinstance(v, float) and v.is_integer():
+            return int(v)
+        return v
+
+    @field_validator("margin", mode="before")
+    @classmethod
+    def _validate_margin(cls, v: Any) -> Any:
+        if isinstance(v, Decimal):
+            return float(v)
+        return v
 
     model_config = ConfigDict(
         populate_by_name=True,

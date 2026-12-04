@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   CheckCircle2,
@@ -8,7 +8,9 @@ import {
   Users,
   X,
   Sparkles,
+  LogOut,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export interface SidebarProps {
   selectedProductId?: string;
@@ -20,6 +22,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMobileOpen = false,
   onCloseMobile,
 }) => {
+  const navigate = useNavigate();
+  const { profile, user, signOut } = useAuth();
   const location = useLocation();
   const pathname = location.pathname;
 
@@ -161,20 +165,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {/* Workspace Status at bottom */}
+      {/* Workspace Status & Logout at bottom */}
       <div className="p-3 border-t border-slate-100">
-        <div className="rounded-xl p-2.5 bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+        <div className="rounded-xl p-2 bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-1.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <div className="min-w-0">
               <span className="text-[11px] font-bold text-slate-800 block leading-tight truncate">
-                Founder Workspace
+                {profile?.fullName || profile?.full_name || user?.email?.split('@')[0] || 'Workspace'}
               </span>
-              <span className="text-[10px] text-slate-500 leading-none">
-                All Tools Active
+              <span className="text-[10px] text-slate-500 leading-none truncate block">
+                {profile?.role === 'admin' ? 'Admin Access' : 'Founder Plan'}
               </span>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={async () => {
+              if (onCloseMobile) onCloseMobile();
+              await signOut();
+              navigate('/login');
+            }}
+            title="Sign Out"
+            className="p-1 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
     </div>

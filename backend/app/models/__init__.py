@@ -17,6 +17,7 @@ from backend.app.models.report import Report
 from backend.app.models.impact import ImpactEvent
 from backend.app.models.influencer import Influencer
 from backend.app.models.project import Project
+from backend.app.models.profile import Profile
 
 __all__ = [
     "TimestampedUUIDMixin",
@@ -38,5 +39,6 @@ __all__ = [
     "ImpactEvent",
     "Influencer",
     "Project",
+    "Profile",
 ]
 

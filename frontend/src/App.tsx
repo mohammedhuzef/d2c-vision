@@ -1,6 +1,11 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { LoginPage } from './pages/LoginPage';
+import { SignupPage } from './pages/SignupPage';
+import { VerifyOtpPage } from './pages/VerifyOtpPage';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Shell } from './components/layout/Shell';
 import { DashboardPage } from './pages/DashboardPage';
@@ -24,26 +29,35 @@ export const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <Routes>
-            {/* Primary D2C Vision Shell with the 4 Core Tools */}
-            <Route element={<Shell />}>
-              <Route index element={<DashboardPage />} />
-              <Route path="dashboard" element={<DashboardPage />} />
-              <Route path="dashboard/:id" element={<DashboardPage />} />
-              <Route path="validation" element={<ProductValidationPage />} />
-              <Route path="profit-calculator" element={<ProfitCalculatorPage />} />
-              <Route path="projects" element={<ProjectsPage />} />
-              <Route path="influencers" element={<InfluencersPage />} />
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public Authentication Routes */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              <Route path="/verify" element={<VerifyOtpPage />} />
 
-              {/* Direct product ID route -> Dashboard */}
-              <Route path=":id" element={<DashboardPage />} />
+              {/* Protected D2C Vision Shell Routes */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<Shell />}>
+                  <Route index element={<DashboardPage />} />
+                  <Route path="dashboard" element={<DashboardPage />} />
+                  <Route path="dashboard/:id" element={<DashboardPage />} />
+                  <Route path="validation" element={<ProductValidationPage />} />
+                  <Route path="profit-calculator" element={<ProfitCalculatorPage />} />
+                  <Route path="projects" element={<ProjectsPage />} />
+                  <Route path="influencers" element={<InfluencersPage />} />
 
-              {/* Catch-all redirect to Dashboard */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+                  {/* Direct product ID route -> Dashboard */}
+                  <Route path=":id" element={<DashboardPage />} />
+
+                  {/* Catch-all redirect to Dashboard */}
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Route>
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );

@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 from typing import Generator
 
 os.environ.setdefault("DISABLE_SQLALCHEMY_CEXT", "1")
@@ -10,10 +11,19 @@ from backend.app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+
+def _mask_url(url: str) -> str:
+    """Mask credentials in database URL to prevent logging secrets."""
+    return re.sub(r"://([^:]+):([^@]+)@", r"://\1:***@", url)
+
+
 db_url = settings.DATABASE_URL
+if not db_url:
+    db_url = "sqlite:///./launchtwin.db"
+
 connect_args = {}
 if "postgresql" in db_url:
-    connect_args["connect_timeout"] = 2
+    connect_args["connect_timeout"] = 10
 else:
     connect_args["check_same_thread"] = False
 
@@ -31,7 +41,7 @@ except Exception as exc:
     if "postgresql" in db_url:
         logger.warning(
             "PostgreSQL at %s is unreachable or driver missing (%s). Falling back to sqlite:///./launchtwin.db for local execution.",
-            db_url,
+            _mask_url(db_url),
             exc,
         )
         db_url = "sqlite:///./launchtwin.db"

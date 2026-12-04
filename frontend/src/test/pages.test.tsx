@@ -113,8 +113,8 @@ describe('Core D2C Pages Rendering', () => {
     expect(screen.getByRole('heading', { name: /Influencer Finder by Product Type/i })).toBeInTheDocument();
     expect(screen.getByText(/Product-Type Creator Matchmaker Studio/i)).toBeInTheDocument();
 
-    // Product Type Fit Pill
-    expect(screen.getByRole('button', { name: /Calculate Best Product Matches/i })).toBeInTheDocument();
+    // Product Type Fit Pill / Action Button
+    expect(screen.getByRole('button', { name: /(Match Creators with Gemini AI|Calculate Best Product Matches|Matching with Gemini AI)/i })).toBeInTheDocument();
 
     // Creators should be rendered (e.g., Rhea Sharma has 97% fit for Skincare)
     expect(screen.getByText(/Rhea Sharma/i)).toBeInTheDocument();

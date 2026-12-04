@@ -31,22 +31,31 @@ def _to_project_response(project: Project) -> ProjectResponse:
         else str(project.updated_at)
     )
 
+    margin_val = float(project.margin) if project.margin is not None else 0.0
+    viability_score_val = (
+        float(project.viability_score)
+        if project.viability_score is not None
+        else 50.0
+    )
+    if viability_score_val.is_integer():
+        viability_score_val = int(viability_score_val)
+
     return ProjectResponse(
         id=project.id,
         name=project.name,
         category=project.category,
         target_market=project.target_market,
-        selling_price=project.selling_price,
-        mfg_cost=project.mfg_cost,
+        selling_price=float(project.selling_price) if project.selling_price is not None else 0.0,
+        mfg_cost=float(project.mfg_cost) if project.mfg_cost is not None else 0.0,
         moq=project.moq,
-        marketing_budget=project.marketing_budget,
-        margin=project.margin,
+        marketing_budget=float(project.marketing_budget) if project.marketing_budget is not None else 0.0,
+        margin=margin_val,
         description=project.description,
         ingredients=project.ingredients,
         target_audience=project.target_audience,
         image=project.image,
         status=project.status,
-        viability_score=project.viability_score,
+        viability_score=viability_score_val,
         viability_grade=project.viability_grade,
         report=project.report,
         user_id=project.user_id,

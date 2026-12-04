@@ -46,6 +46,13 @@ from backend.app.usecases.run_validation import run_validation_use_case
 from backend.app.repositories.report_repository import create_report
 
 
+import re
+
+
+def _mask_url(url: str) -> str:
+    return re.sub(r"://([^:]+):([^@]+)@", r"://\1:***@", url)
+
+
 def get_db_session(allow_prod_like: bool = False):
     """Establishes DB connection with strict production safety check."""
     db_url = os.environ.get("DATABASE_URL") or settings.DATABASE_URL
@@ -54,13 +61,13 @@ def get_db_session(allow_prod_like: bool = False):
     # Guard against accidental production wipes
     prod_keywords = ["prod", "production", "live"]
     if any(k in lower_url for k in prod_keywords) and not allow_prod_like:
-        print(f"\n[FATAL ERROR] Refusing to seed database with URL: '{db_url}'")
+        print(f"\n[FATAL ERROR] Refusing to seed database with URL: '{_mask_url(db_url)}'")
         print("URL looks like a production environment. Pass '--allow-prod-like' if intentional.")
         sys.exit(1)
 
     connect_args = {}
     if "postgresql" in lower_url:
-        connect_args["connect_timeout"] = 3
+        connect_args["connect_timeout"] = 10
     elif "sqlite" in lower_url:
         connect_args["check_same_thread"] = False
 
@@ -71,7 +78,7 @@ def get_db_session(allow_prod_like: bool = False):
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
     except Exception as exc:
-        print(f"[seed] Database at {db_url} unreachable ({exc}). Falling back to sqlite:///./launchtwin.db")
+        print(f"[seed] Database at {_mask_url(db_url)} unreachable ({exc}). Falling back to sqlite:///./launchtwin.db")
         db_url = "sqlite:///./launchtwin.db"
         engine = create_engine(db_url, connect_args={"check_same_thread": False})
         Base.metadata.create_all(bind=engine)

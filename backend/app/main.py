@@ -18,6 +18,7 @@ from backend.app.core.errors import (
     unhandled_exception_handler,
 )
 from backend.app.api.v1 import api_v1_router
+from backend.app.api.v1.auth import router as auth_router
 
 # Initialize logging
 setup_logging(settings.LOG_LEVEL)
@@ -113,4 +114,6 @@ def health_check():
 
 # Include API v1 Router
 app.include_router(api_v1_router, prefix=settings.API_V1_PREFIX)
+# Include /api router for /api/me and /api/admin/stats/users
+app.include_router(auth_router, prefix="/api")
 
